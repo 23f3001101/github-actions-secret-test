@@ -1,0 +1,26 @@
+name: Hash Chain Workflow
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  hash-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Compute Hash b655e951
+        env:
+          MY_SECRET: ${{ secrets.MY_SECRET }}
+        run: |
+          # Combine secret with string, compute sha256, and take first 10 chars
+          echo -n "${MY_SECRET}github-verified" | sha256sum | cut -c1-10 > hash_result.txt
+          echo "Generated Hash: $(cat hash_result.txt)"
+
+      - name: Upload artifact verify-hash-b655e951
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-hash-b655e951
+          path: hash_result.txt
